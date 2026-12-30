@@ -7,6 +7,9 @@
   "exports": {
     ".": "./src/index.mjs"
   },
+  "bin": {
+    "dreamnet-mcp-audit": "./bin/dreamnet-mcp-audit.mjs"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
