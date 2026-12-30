@@ -1,0 +1,28 @@
+{
+  "name": "dreamnet-well-known-mcp-kit",
+  "version": "1.0.0",
+  "description": "Zero-dependency /.well-known/ discovery card generator/validator, MCP 2026-07-28 request validator, and FastAPI app.mcp() auth-gap auditor.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "homepage": "https://dreamnet.ink",
+  "keywords": [
+    "mcp",
+    "well-known",
+    "a2a",
+    "oauth2",
+    "rfc8693",
+    "fastapi",
+    "security-audit",
+    "dreamnet"
+  ]
+}
