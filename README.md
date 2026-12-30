@@ -43,7 +43,7 @@ npm test
 
 ## License, Trademark & Governance
 
-- **License:** [MIT](./LICENSE)
+- **License:** [MIT](./LICENSE) (see [NOTICE](./NOTICE))
 - **Trademark & Seal Policy:** [TRADEMARK.md](./TRADEMARK.md) — open-source code rights are separate from `"DreamNet"` / `"DreamNet Verified"` catalog seal marks.
 - **Security & Contributing:** [SECURITY.md](./SECURITY.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) (DCO 1.1 `Signed-off-by` required)
 

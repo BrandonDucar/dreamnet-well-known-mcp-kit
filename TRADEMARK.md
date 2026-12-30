@@ -4,7 +4,7 @@ This repository's source code is licensed under an OSI-approved open-source lice
 
 ## 1. Protected Marks & Attestation Seals
 
-The following names, marks, badges, and seal identifiers are reserved trademarks/attestation marks of **Brandon Ducar / DreamNet** (`https://dreamnet.ink`):
+The following names, marks, badges, and seal identifiers are reserved trademarks/attestation marks of **Brandon Ducar (Sole Proprietor)** (`https://dreamnet.ink`):
 
 - `DreamNet` and the DreamNet wordmark/logos
 - `DreamNet Verified` and `dreamnet-verified`

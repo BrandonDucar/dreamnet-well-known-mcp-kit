@@ -1,0 +1,15 @@
+DreamNet Open-Core Verification Primitives
+Copyright 2026 Brandon Ducar (Sole Proprietor) (https://dreamnet.ink)
+
+This product includes software developed by Brandon Ducar (Sole Proprietor) for DreamNet.
+
+TRADEMARK EXCLUSION:
+The source code in this repository is licensed under the MIT License (see
+LICENSE). Code licenses do NOT grant any license to use the trademarks,
+service marks, logos, or attestation seals of DreamNet or Brandon Ducar
+(Sole Proprietor) (including "DreamNet", "DreamNet Verified",
+"dreamnet-verified", "God's Eye TV", and "SUPER_THREAD_FISH_JURY"). Forks
+and modified builds MUST remove DreamNet endorsement marks and MUST NOT
+emit attestations signed as "DreamNet Verified" without an authorized
+DreamNet Ed25519 SPKI key. See TRADEMARK.md for the full trademark and
+attestation seal policy.
