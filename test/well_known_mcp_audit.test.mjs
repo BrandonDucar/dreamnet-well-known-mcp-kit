@@ -9,6 +9,7 @@ import {
   MCP_PROTOCOL_VERSION,
   RFC8693_TOKEN_EXCHANGE_GRANT,
   DEFAULT_MCP_AUDIENCE,
+  canonicalJson,
   buildMcpServerCard,
   buildA2aAgentCard,
   buildAiCatalog,
@@ -257,4 +258,117 @@ test("12. FastAPI auditor flags auth=None and scans temporary directory cleanly"
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("13. SSRF & secondary URL validation blocks loopback, IMDS, RFC1918, ::1, and non-https pointers", () => {
+  for (const badUrl of [
+    "https://127.0.0.1:8443/mcp",
+    "https://localhost/mcp",
+    "https://169.254.169.254/latest/meta-data/",
+    "https://[::1]/mcp",
+    "https://10.0.0.1/mcp",
+    "https://192.168.1.5/mcp",
+    "https://user:pass@dreamnet.ink/mcp"
+  ]) {
+    const c = buildMcpServerCard();
+    c.transport.endpoint = badUrl;
+    assert.equal(validateMcpServerCard(c).ok, false, `Should reject ${badUrl}`);
+  }
+  const ptrCard = buildMcpServerCard();
+  ptrCard.capability_pointers = [{ kind: "bad", href: "http://127.0.0.1:9000/internal" }];
+  assert.equal(validateMcpServerCard(ptrCard).ok, false);
+
+  const cat = buildAiCatalog();
+  cat.feeds[0].stream_url = "http://169.254.169.254/latest/meta-data/";
+  assert.equal(validateAiCatalog(cat).ok, false);
+
+  const a2a = buildA2aAgentCard();
+  a2a.securitySchemes.oauth2_token_exchange.flows.clientCredentials.tokenUrl = "http://127.0.0.1/token";
+  assert.equal(validateA2aAgentCard(a2a).ok, false);
+});
+
+test("14. Rejects missing exp, nowSec=NaN, __proto__ in JWT, Proxy/getter traps, BigInt, and 16x URL-encoded leaks", () => {
+  const noExp = { ...VALID_CLAIMS };
+  delete noExp.exp;
+  const rNoExp = validateMcp2026Request({
+    headers: { "Mcp-Method": "tools/call", "Mcp-Name": "verify", Authorization: mkAuthHeader(mkJwt(noExp)) }
+  }, { nowSec: 1800000000 });
+  assert.equal(rNoExp.ok, false);
+  assert.ok(rNoExp.errors.includes("MISSING_OR_INVALID_TOKEN_EXP"));
+
+  assert.throws(() => validateMcp2026Request({
+    headers: { "Mcp-Method": "tools/call", "Mcp-Name": "verify", Authorization: mkAuthHeader(mkJwt({ ...VALID_CLAIMS, exp: 1 })) }
+  }, { nowSec: Number.NaN }), /INVALID_NOW_SEC|NON_FINITE_NUMBER/);
+  assert.throws(() => validateMcp2026Request({
+    headers: { "Mcp-Method": "tools/call", "Mcp-Name": "verify", Authorization: mkAuthHeader(mkJwt({ ...VALID_CLAIMS, exp: 1 })) }
+  }, { nowSec: -1 }), /INVALID_NOW_SEC/);
+
+  const protoJwt = (() => {
+    const h = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const p = Buffer.from('{"__proto__":{"polluted":true},"iss":"https://auth.dreamnet.ink","sub":"u","aud":"https://mcp.dreamnet.ink","grant_type":"urn:ietf:params:oauth:grant-type:token-exchange","scope":"dreamnet:verify:read","exp":1900000000}').toString("base64url");
+    return `${h}.${p}.sig`;
+  })();
+  assert.throws(() => validateMcp2026Request({
+    headers: { "Mcp-Method": "tools/call", "Mcp-Name": "verify", Authorization: mkAuthHeader(protoJwt) }
+  }, { nowSec: 1800000000 }), /FORBIDDEN_KEY/);
+
+  let trapped = false;
+  const card = buildMcpServerCard();
+  Object.defineProperty(card, "capabilities", {
+    enumerable: true,
+    value: { get tools() { trapped = true; return { listChanged: false }; } }
+  });
+  assert.throws(() => validateMcpServerCard(card), /ACCESSOR_REJECTED/);
+  assert.equal(trapped, false);
+
+  const reqProxy = new Proxy({ headers: {} }, { get(t, p) { trapped = true; return t[p]; } });
+  assert.throws(() => validateMcp2026Request(reqProxy), /PROXY_REJECTED/);
+  assert.equal(trapped, false);
+
+  const bundle = buildWellKnownDiscoveryBundle();
+  bundle.extra = 1n;
+  assert.throws(() => validateWellKnownDiscoveryBundle(bundle), /UNSUPPORTED_TYPE/);
+  assert.throws(() => canonicalJson({ x: 1n }), /UNSUPPORTED_JSON_TYPE/);
+
+  const synHome = ["", "ho" + "me", "ub" + "untu", "." + "gem" + "ini"].join("/");
+  let enc16 = synHome;
+  for (let r = 0; r < 16; r += 1) {
+    enc16 = enc16.replace(/./g, (ch) => (r === 0 ? "%" + ch.charCodeAt(0).toString(16).padStart(2, "0") : ch === "%" ? "%25" : ch));
+  }
+  const leakCard = buildMcpServerCard();
+  leakCard.serverInfo.description = enc16;
+  assert.throws(() => validateMcpServerCard(leakCard), /LAW6_LEAK_OR_SECRET_BLOCKED/);
+  assert.throws(() => auditFastApiMcpAuth("from fastapi import FastAPI\napp = FastAPI()\napp.mcp()\n", { filename: `${synHome}/app.py` }), /LAW6_LEAK_OR_SECRET_BLOCKED/);
+});
+
+test("15. FastAPI auditor blocks CORSMiddleware bypass, wildcard CORS+creds, and NaN maxDepth", () => {
+  const corsBypass = `
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://mcp.example.com"],
+    allow_headers=["Authorization"]
+)
+mcp = app.mcp(name="unprotected")
+`;
+  const r1 = auditFastApiMcpAuth(corsBypass, { filename: "cors_bypass.py" });
+  assert.equal(r1.verdict, "GAP");
+  assert.equal(r1.asgi_middleware_protects_mcp, false);
+
+  const wildcardCors = `
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True)
+app.mcp(name="protected", token_verifier=verify_tok)
+`;
+  const r2 = auditFastApiMcpAuth(wildcardCors, { filename: "wildcard_cors.py" });
+  assert.equal(r2.verdict, "GAP");
+  assert.ok(r2.findings.some((f) => f.code === "MCP_INSECURE_CORS_CONFIG"));
+
+  assert.throws(() => scanDirectoryForFastApiMcp(os.tmpdir(), { maxDepth: Number.NaN }), /INVALID_MAX_DEPTH|NON_FINITE_NUMBER/);
+  assert.throws(() => scanDirectoryForFastApiMcp(os.tmpdir(), { maxDepth: -1 }), /INVALID_MAX_DEPTH/);
+  assert.throws(() => scanDirectoryForFastApiMcp(os.tmpdir(), { maxDepth: 1.5 }), /INVALID_MAX_DEPTH/);
 });
