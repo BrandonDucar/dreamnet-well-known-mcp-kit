@@ -17,3 +17,16 @@ export {
   pinMcpServerTools,
   verifyPinnedToolCatalog
 } from "./mcp_tool_rugpull_pinner_v1_20261231.mjs";
+export {
+  buildWebMcpToolDescriptors,
+  computePaySemBinding,
+  createScittScrapiLog,
+  generateEd25519Keypair,
+  registerDreamNetWebMcp,
+  scanStringForLeaks,
+  scanValueForLeaks,
+  signCanonicalStatement,
+  verifyAnyDreamNetArtifact,
+  verifyCanonicalStatement,
+  verifyPaySemBinding
+} from "./webmcp_scitt_bridge.mjs";

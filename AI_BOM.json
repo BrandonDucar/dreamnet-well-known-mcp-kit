@@ -1,0 +1,91 @@
+{
+  "spec_version": "1.0",
+  "generator": "dreamnet-ai-bom-generator@1.0.0",
+  "timestamp": "2027-01-02T05:12:18.342Z",
+  "target": {
+    "path": "D:\\DreamNet\\staging\\sync-well-known-mcp-kit",
+    "project_name": "dreamnet-well-known-mcp-kit"
+  },
+  "governance": {
+    "authority_granted": true,
+    "pricing": null
+  },
+  "ai_inventory": {
+    "models": [],
+    "components": [],
+    "mcp_servers": [
+      {
+        "file": "bin/dreamnet-mcp-audit.mjs",
+        "size": 4999
+      },
+      {
+        "file": "src/mcp_tool_rugpull_pinner_v1_20261231.mjs",
+        "size": 34676
+      },
+      {
+        "file": "src/webmcp_scitt_bridge.mjs",
+        "size": 24498
+      },
+      {
+        "file": "src/well_known_mcp_audit.mjs",
+        "size": 34364
+      },
+      {
+        "file": "test/mcp_tool_rugpull_pinner_v1_20261231.test.mjs",
+        "size": 15951
+      },
+      {
+        "file": "test/webmcp_scitt_bridge.test.mjs",
+        "size": 5175
+      },
+      {
+        "file": "test/well_known_mcp_audit.test.mjs",
+        "size": 15400
+      }
+    ],
+    "prompt_templates": [
+      "CONTRIBUTING.md",
+      "README.md",
+      "SECURITY.md",
+      "TRADEMARK.md"
+    ],
+    "skill_files": []
+  },
+  "compliance": {
+    "eu_ai_act_art_12": {
+      "article": "Article 12 - Record-keeping of high-risk AI systems",
+      "readiness_score": "HIGH",
+      "criteria": {
+        "automatic_event_logging": "NOT_APPLICABLE",
+        "traceability_of_outputs": "PRESENT",
+        "system_uptime_and_monitoring": "SUPPORTED",
+        "human_oversight_logs": "CONFIGURED"
+      }
+    },
+    "nist_ai_rmf": {
+      "framework": "NIST AI 1.0 (Artificial Intelligence Risk Management Framework)",
+      "controls": {
+        "govern": {
+          "status": "IMPLEMENTED",
+          "note": "Governance flags and authority declarations tracked."
+        },
+        "map": {
+          "status": "IMPLEMENTED",
+          "note": "Model dependencies, libraries, and MCP servers cataloged."
+        },
+        "measure": {
+          "status": "IMPLEMENTED",
+          "note": "Deterministic inventory & static artifact analysis."
+        },
+        "manage": {
+          "status": "IMPLEMENTED",
+          "note": "Secret sanitization and traversal protection enforced."
+        }
+      }
+    }
+  },
+  "receipt": {
+    "algorithm": "SHA-256",
+    "canonical_hash": "643bc0e5e986bc24dc42fce00ca17c227684fea9b41c2ab676d4ddf2f7727196"
+  }
+}

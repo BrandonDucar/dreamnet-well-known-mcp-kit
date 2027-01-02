@@ -1,11 +1,12 @@
 {
   "name": "dreamnet-well-known-mcp-kit",
-  "version": "1.0.0",
-  "description": "Zero-dependency /.well-known/ discovery card generator/validator, MCP 2026-07-28 request validator, and FastAPI app.mcp() auth-gap auditor.",
+  "version": "1.1.0",
+  "description": "Zero-dependency /.well-known/ discovery card generator/validator, MCP 2026-07-28 request validator, FastAPI app.mcp() auth-gap auditor, and WebMCP + IETF RFC 10103 SCITT SCRAPI bridge.",
   "type": "module",
   "main": "./src/index.mjs",
   "exports": {
-    ".": "./src/index.mjs"
+    ".": "./src/index.mjs",
+    "./webmcp-scitt": "./src/webmcp_scitt_bridge.mjs"
   },
   "bin": {
     "dreamnet-mcp-audit": "./bin/dreamnet-mcp-audit.mjs"

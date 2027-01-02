@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const BIN_PATH = fileURLToPath(new URL("../bin/dreamnet-mcp-audit.mjs", import.meta.url));
 
 test("CLI smoke: --generate-well-known emits valid triple bundle and --scan detects FastAPI app.mcp() auth gaps", () => {
-  const wkOut = JSON.parse(execFileSync(BIN_PATH, ["--generate-well-known"], { encoding: "utf8" }));
+  const wkOut = JSON.parse(execFileSync(process.execPath, [BIN_PATH, "--generate-well-known"], { encoding: "utf8" }));
   assert.equal(wkOut.ok, true);
   assert.equal(wkOut.validation.ok, true);
   assert.ok(wkOut.bundle.files["/.well-known/mcp.json"]);
@@ -35,7 +35,7 @@ test("CLI smoke: --generate-well-known emits valid triple bundle and --scan dete
     let gapExit = 0;
     let gapJson = null;
     try {
-      execFileSync(BIN_PATH, ["--scan", gapDir], { encoding: "utf8" });
+      execFileSync(process.execPath, [BIN_PATH, "--scan", gapDir], { encoding: "utf8" });
     } catch (err) {
       gapExit = err.status;
       gapJson = JSON.parse(err.stdout);
@@ -55,7 +55,7 @@ test("CLI smoke: --generate-well-known emits valid triple bundle and --scan dete
       ].join("\n"),
       "utf8"
     );
-    const safeOut = JSON.parse(execFileSync(BIN_PATH, ["--scan", safeDir], { encoding: "utf8" }));
+    const safeOut = JSON.parse(execFileSync(process.execPath, [BIN_PATH, "--scan", safeDir], { encoding: "utf8" }));
     assert.equal(safeOut.ok, true);
     assert.equal(safeOut.verdict, "PASS");
     assert.equal(safeOut.gap_count, 0);
